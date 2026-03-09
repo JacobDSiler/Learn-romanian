@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vorbește Românește — Learn Romanian</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #242220;
+    --border: #2e2c28;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f0e6d0;
+    --cream-dim: #a89878;
+    --red: #c0392b;
+    --green: #27ae60;
+    --blue: #2980b9;
+    --text: #ede8df;
+    --text-dim: #8a8070;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(192,57,43,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 32px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .header .flag { font-size: 2rem; margin-bottom: 8px; }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .header p {
+    color: var(--cream-dim);
+    font-size: 0.9rem;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section { margin-bottom: 28px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--cream-dim);
+    margin-bottom: 7px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .progress-track {
+    height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px; transition: width 0.5s ease;
+  }
+
+  /* LEVEL TABS */
+  .level-tabs {
+    display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .level-tab {
+    padding: 8px 18px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--cream-dim);
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .level-tab:hover { border-color: var(--gold); color: var(--gold); }
+  .level-tab.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 600; }
+  .level-tab.locked { opacity: 0.4; cursor: not-allowed; }
+  .level-tab .lock-icon { font-size: 0.7rem; }
+
+  /* SECTION HEADER */
+  .section-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--gold);
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .section-header p { color: var(--cream-dim); font-size: 0.88rem; line-height: 1.5; }
+
+  /* FLASHCARD */
+  .flashcard-area { perspective: 1200px; margin-bottom: 20px; }
+  .flashcard {
+    width: 100%; min-height: 220px;
+    position: relative; cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 28px; text-align: center;
+    border: 1px solid var(--border);
+    min-height: 220px;
+  }
+  .card-front {
+    background: var(--surface);
+    background-image: radial-gradient(ellipse at top right, rgba(201,168,76,0.07), transparent 70%);
+  }
+  .card-back {
+    background: var(--surface2);
+    background-image: radial-gradient(ellipse at bottom left, rgba(201,168,76,0.05), transparent 70%);
+    transform: rotateY(180deg);
+  }
+  .card-type-badge {
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--gold);
+    background: rgba(201,168,76,0.12); border-radius: 4px;
+    padding: 3px 10px; margin-bottom: 14px;
+  }
+  .card-main {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--cream);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .card-ipa {
+    font-size: 1rem; color: var(--gold-light);
+    font-style: italic; margin-bottom: 8px;
+  }
+  .card-hint { font-size: 0.82rem; color: var(--cream-dim); font-style: italic; }
+  .card-back .card-main { font-size: clamp(1.1rem, 3.5vw, 1.6rem); color: var(--gold-light); }
+  .card-back .explanation { font-size: 0.88rem; color: var(--cream-dim); line-height: 1.6; max-width: 480px; margin-top: 10px; }
+  .card-back .spanish-tip {
+    margin-top: 12px; padding: 8px 14px;
+    background: rgba(41,128,185,0.12); border-radius: 6px; border-left: 2px solid #2980b9;
+    font-size: 0.8rem; color: #7fb3d3;
+  }
+  .flip-hint { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 16px; }
+
+  /* CARD CONTROLS */
+  .card-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 22px; border-radius: 8px; border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .btn-primary { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost { background: transparent; color: var(--cream-dim); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-success { background: rgba(39,174,96,0.15); color: #4dc87a; border-color: rgba(39,174,96,0.3); }
+  .btn-success:hover { background: rgba(39,174,96,0.25); }
+  .btn-danger { background: rgba(192,57,43,0.12); color: #e07060; border-color: rgba(192,57,43,0.25); }
+  .btn-danger:hover { background: rgba(192,57,43,0.22); }
+
+  .card-counter { text-align: center; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 8px; }
+
+  /* QUIZ */
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    background-image: radial-gradient(ellipse at top right, rgba(201,168,76,0.05), transparent 70%);
+  }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .quiz-sub { font-size: 0.82rem; color: var(--cream-dim); margin-bottom: 20px; font-style: italic; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-option {
+    padding: 13px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+  }
+  .quiz-option:hover:not(.answered) { border-color: var(--gold); color: var(--gold-light); background: rgba(201,168,76,0.05); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(39,174,96,0.12); color: #4dc87a; }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(192,57,43,0.12); color: #e07060; }
+  .quiz-option.reveal { border-color: rgba(39,174,96,0.4); background: rgba(39,174,96,0.06); color: #4dc87a; }
+
+  .quiz-feedback {
+    margin-top: 16px; padding: 14px 18px;
+    border-radius: 10px; font-size: 0.88rem; line-height: 1.6;
+    display: none;
+  }
+  .quiz-feedback.correct { background: rgba(39,174,96,0.1); border: 1px solid rgba(39,174,96,0.2); color: #4dc87a; display: block; }
+  .quiz-feedback.wrong { background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.2); color: #e07060; display: block; }
+
+  .quiz-score {
+    text-align: center; padding: 28px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; margin-bottom: 20px;
+  }
+  .quiz-score .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem; color: var(--gold); line-height: 1;
+  }
+  .quiz-score .score-label { color: var(--cream-dim); font-size: 0.9rem; margin-top: 4px; }
+  .quiz-score .score-msg { margin-top: 14px; font-size: 1rem; color: var(--cream); }
+
+  /* MODE SELECTOR */
+  .mode-selector { display: flex; gap: 8px; margin-bottom: 24px; }
+  .mode-btn {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--cream-dim); font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .mode-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .mode-btn.active { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold-light); }
+  .mode-btn .mode-icon { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+
+  /* UNIT COMPLETE BANNER */
+  .unit-complete {
+    text-align: center; padding: 24px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.03));
+    border: 1px solid rgba(201,168,76,0.25); border-radius: 16px;
+    margin-bottom: 20px;
+  }
+  .unit-complete .trophy { font-size: 2.5rem; margin-bottom: 8px; }
+  .unit-complete h3 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.4rem; margin-bottom: 6px; }
+  .unit-complete p { color: var(--cream-dim); font-size: 0.88rem; }
+
+  .hidden { display: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 500px) {
+    .mode-selector { flex-direction: column; }
+    .card-controls { gap: 8px; }
+    .btn { padding: 9px 16px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="flag">🇷🇴</div>
+    <h1>Vorbește Românește</h1>
+    <p>Structured Romanian for English speakers in Ireland &nbsp;·&nbsp; Pronunciation first, always</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span id="progress-text">Overall Progress</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- LEVEL TABS -->
+  <div class="level-tabs" id="level-tabs"></div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content"></div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA: CURRICULUM
+// ============================================================
+const curriculum = [
+  {
+    id: "pre1",
+    title: "Special Letters",
+    subtitle: "Prerequisite 1 — The 5 unique Romanian characters",
+    type: "prereq",
+    color: "#c9a84c",
+    flashcards: [
+      {
+        front: "ă",
+        ipa: "/ə/",
+        hint: "Tap to see pronunciation",
+        back: "Like the 'a' in English 'about' or 'sofa'",
+        explanation: "This is called a schwa — a relaxed, unstressed vowel. Mouth slightly open, tongue in the middle. Very common in Romanian.",
+        spanish: "No equivalent in Spanish. Think of the English word 'sofa' — the last syllable."
+      },
+      {
+        front: "â / î",
+        ipa: "/ɨ/",
+        hint: "Two spellings, one sound",
+        back: "A deep back vowel — no English equivalent",
+        explanation: "Lips slightly rounded, tongue pulled far back. The closest English hint: say 'uh' but deepen it into your throat. â appears in the middle of words; î at the start/end.",
+        spanish: "Not in Spanish. Practice it in isolation: 'â... â... â...'"
+      },
+      {
+        front: "ș",
+        ipa: "/ʃ/",
+        hint: "Note the comma below — not a cedilla",
+        back: "Like 'sh' in English 'shoe'",
+        explanation: "Always sounds like 'sh'. The comma-below (ș) is correct Romanian; the cedilla (ş) is technically a typo but widely used.",
+        spanish: "Like Spanish 'll' in some dialects, but simpler: just English 'sh'."
+      },
+      {
+        front: "ț",
+        ipa: "/ts/",
+        hint: "One letter, two sounds together",
+        back: "Like 'ts' in English 'cats' or 'pizza'",
+        explanation: "A crisp, quick 'ts' sound. Common at the ends of words. Practice: 'cats... cats... ț... ț'",
+        spanish: "Like the 'z' in Spanish 'zapato' in Castilian. Or 'ts' in 'pizza'."
+      },
+      {
+        front: "Romanian Alphabet Note",
+        ipa: "5 special characters",
+        hint: "Key facts to remember",
+        back: "ă, â, î, ș, ț — plus all standard Latin letters",
+        explanation: "All other letters sound very similar to their Spanish/English equivalents. Romanian is phonetically consistent — once you know the rules, you can read anything correctly.",
+        spanish: "Romanian has no accents that change stress the way Spanish does (like á, é). Stress is usually on the second-to-last syllable."
+      }
+    ],
+    quiz: [
+      {
+        q: "The Romanian letter 'ă' sounds most like which sound in English?",
+        sub: "Think of unstressed syllables",
+        options: ["The 'a' in 'cat'", "The 'a' in 'sofa' or 'about'", "The 'a' in 'cake'", "Silent, like the 'e' in 'here'"],
+        answer: 1,
+        feedback: "Correct! 'ă' is a schwa /ə/ — relaxed, unstressed, like the 'a' in 'sofa'. It's one of the most common sounds in Romanian."
+      },
+      {
+        q: "How is the letter 'ș' pronounced in Romanian?",
+        sub: "Look at the comma beneath it",
+        options: ["Like 's' in 'sun'", "Like 'z' in 'zero'", "Like 'sh' in 'shoe'", "Like 'ch' in 'chair'"],
+        answer: 2,
+        feedback: "Exactly! 'ș' always sounds like 'sh'. Example: 'șapte' (seven) = 'SHAHP-teh'."
+      },
+      {
+        q: "The letter 'ț' in Romanian makes the sound of which English combination?",
+        sub: "Think of the end of the word 'cats'",
+        options: ["'th' as in 'think'", "'ch' as in 'church'", "'dz' as in 'adze'", "'ts' as in 'cats' or 'pizza'"],
+        answer: 3,
+        feedback: "Yes! 'ț' = /ts/. Like the end of 'cats'. Example: 'mulțumesc' (thank you) has that crisp 'ts' sound."
+      },
+      {
+        q: "Romanian has two letters with the same sound: â and î. What sound do they both make?",
+        sub: "This is the trickiest Romanian vowel",
+        options: ["Like 'ee' in 'see'", "Like 'oo' in 'food'", "A deep back vowel /ɨ/ — no English equivalent", "Like 'ay' in 'day'"],
+        answer: 2,
+        feedback: "Right! Both â and î = /ɨ/. The rule: î appears at the beginning/end of words; â in the middle. Same sound, different positions."
+      },
+      {
+        q: "Romanian spelling and pronunciation are...",
+        sub: "This is good news for learners!",
+        options: ["Very irregular, like English", "Phonetically consistent — spell as you hear", "Based on French silent letters", "Different in every region"],
+        answer: 1,
+        feedback: "Great news! Romanian is very phonetically regular. Once you learn the letter sounds, you can read and pronounce any Romanian word correctly."
+      }
+    ]
+  },
+  {
+    id: "pre2",
+    title: "Vowels & Stress",
+    subtitle: "Prerequisite 2 — Pure vowels and stress patterns",
+    type: "prereq",
+    color: "#c9a84c",
+    flashcards: [
+      {
+        front: "a, e, i, o, u",
+        ipa: "/a/ /e/ /i/ /o/ /u/",
+        hint: "The five pure vowels",
+        back: "Pure vowels — no diphthongs like in English",
+        explanation: "Unlike English, Romanian vowels are 'pure' — they don't glide. 'a' = ah (not 'ay'), 'e' = eh (not 'ee-yuh'), 'i' = ee (not 'eye'), 'o' = oh (not 'oh-w'), 'u' = oo.",
+        spanish: "Identical to Spanish vowels! If you know 'a, e, i, o, u' in Spanish, you know them in Romanian too."
+      },
+      {
+        front: "Stress Rule",
+        ipa: "Usually penultimate",
+        hint: "Where does the emphasis fall?",
+        back: "Stress usually falls on the second-to-last syllable",
+        explanation: "Like Spanish and Italian, Romanian typically stresses the second-to-last syllable. 'ma-MĂ' (mom), 'bu-CU-roș' (happy), 'mul-țu-MESC' (thank you). There are exceptions, but this rule covers most words.",
+        spanish: "Same rule as Spanish words ending in vowels! 'casa' → CA-sa. Romanian works the same way."
+      },
+      {
+        front: "Consonant clusters",
+        ipa: "pr, tr, str, cr...",
+        hint: "Romanian loves consonant groups",
+        back: "Romanian has many consonant clusters — pronounce them crisply",
+        explanation: "Words like 'stradă' (street), 'prim' (first), 'trei' (three). Don't add extra vowels between consonants as English speakers tend to do.",
+        spanish: "Similar to Spanish clusters. 'str' in Romanian = 'estr' tendency to avoid in Spanish but crisper in Romanian."
+      },
+      {
+        front: "Final 'i'",
+        ipa: "/ʲ/ (palatalization)",
+        hint: "A very short, ghost 'i'",
+        back: "A final 'i' is very short — it softens the preceding consonant",
+        explanation: "In words like 'buni' (good, plural) or 'eu' (I), the final 'i' is barely whispered. It's more of a palatalization (softening) of the preceding consonant than a full vowel.",
+        spanish: "No equivalent in Spanish. Think of the 'i' as just softening the letter before it — barely audible."
+      }
+    ],
+    quiz: [
+      {
+        q: "Romanian vowels are 'pure.' What does this mean?",
+        sub: "Compare to English vowels which glide",
+        options: ["They are always silent", "They don't glide or change sound mid-vowel", "They are always long", "They change based on the next consonant"],
+        answer: 1,
+        feedback: "Correct! Romanian 'o' is a steady 'oh' — not 'oh-w' like in English. This is the same as Spanish vowels!"
+      },
+      {
+        q: "Where does stress usually fall in Romanian words?",
+        sub: "Think of 'ma-MĂ' (mom) and 'bu-CU-ros' (happy)",
+        options: ["Always on the first syllable", "Always on the last syllable", "On the second-to-last syllable (usually)", "Randomly — must memorize each word"],
+        answer: 2,
+        feedback: "Right! Like Spanish (and Italian), Romanian stresses the second-to-last syllable by default. This helps enormously when guessing new words."
+      },
+      {
+        q: "The word 'buni' (good, plural) ends in 'i'. How is this final 'i' pronounced?",
+        sub: "This is a special Romanian feature",
+        options: ["As a full 'ee' sound", "As a long 'eye' sound", "Very briefly — it softens the preceding consonant", "It is completely silent"],
+        answer: 2,
+        feedback: "Exactly! Final 'i' in Romanian is a ghostly softening — not a full vowel. It palatalizes (softens) the consonant before it. Hard to describe; easy to hear in native speech."
+      }
+    ]
+  },
+  {
+    id: "pre3",
+    title: "Gendered Nouns",
+    subtitle: "Prerequisite 3 — 3 genders and why they matter",
+    type: "prereq",
+    color: "#c9a84c",
+    flashcards: [
+      {
+        front: "3 Genders",
+        ipa: "masculine / feminine / neuter",
+        hint: "Romanian grammar basics",
+        back: "Masculine, Feminine, and Neuter — all three exist",
+        explanation: "Unlike Spanish (2 genders), Romanian has three. Masculine nouns end in consonants/vowels like 'om' (man). Feminine in -ă, -e like 'casă' (house). Neuter behaves like masculine singular and feminine plural!",
+        spanish: "Spanish has 2 genders; Romanian has 3. The neuter is new to you — but it follows a predictable pattern."
+      },
+      {
+        front: "un / o",
+        ipa: "Indefinite articles",
+        hint: "'a' / 'an' in Romanian",
+        back: "'un' = a/an (masculine/neuter) · 'o' = a/an (feminine)",
+        explanation: "'un băiat' = a boy, 'un scaun' = a chair (neuter), 'o fată' = a girl. Unlike Spanish (el/la, un/una), Romanian attaches THE to the END of nouns.",
+        spanish: "Similar to Spanish: 'un' ≈ 'un', 'o' ≈ 'una'. But remember: definite articles attach to the NOUN in Romanian."
+      },
+      {
+        front: "Definite Articles (attached!)",
+        ipa: "-ul / -a / -le",
+        hint: "THE comes at the END",
+        back: "Masculine: add -ul · Feminine: add -a · Neuter plural: add -le",
+        explanation: "'om' (man) → 'omul' (the man). 'casă' (house) → 'casa' (the house). This is one of Romanian's most unique features — the article is a suffix, not a separate word.",
+        spanish: "Very different from Spanish! Instead of 'el hombre', Romanian says 'omul'. The article becomes part of the word."
+      },
+      {
+        front: "Plural patterns",
+        ipa: "-i (m.) / -e (f.) / -uri (n.)",
+        hint: "How Romanian makes plurals",
+        back: "Masculine: +i · Feminine: -ă→-e · Neuter: +uri",
+        explanation: "'băiat' (boy) → 'băieți' (boys). 'casă' (house) → 'case' (houses). 'lucru' (thing) → 'lucruri' (things). Patterns are regular once you learn them.",
+        spanish: "Spanish adds -s or -es; Romanian uses these different endings depending on gender."
+      }
+    ],
+    quiz: [
+      {
+        q: "Romanian has how many grammatical genders?",
+        sub: "Compare to Spanish which has two",
+        options: ["One (no gender)", "Two (masculine/feminine)", "Three (masculine/feminine/neuter)", "Four"],
+        answer: 2,
+        feedback: "Three! Masculine, Feminine, and Neuter. The neuter is unique — it acts masculine in singular and feminine in plural. You'll get used to it!"
+      },
+      {
+        q: "How do you say 'the house' in Romanian? The word for house is 'casă' (feminine).",
+        sub: "Remember: definite articles ATTACH to the noun in Romanian",
+        options: ["la casă", "o casă", "casa", "casă the"],
+        answer: 2,
+        feedback: "Correct! 'casa' = the house. The feminine definite article '-a' is added to the end of 'casă'. This is totally different from Spanish's 'la casa'!"
+      },
+      {
+        q: "What is the indefinite article for a masculine noun in Romanian (like 'băiat' = boy)?",
+        sub: "This is similar to Spanish",
+        options: ["o băiat", "un băiat", "al băiat", "le băiat"],
+        answer: 1,
+        feedback: "Yes! 'un' is used for masculine and neuter nouns — just like Spanish 'un'. 'o' is for feminine nouns, like 'o fată' (a girl)."
+      }
+    ]
+  },
+  {
+    id: "l1",
+    title: "Level 1 — Greetings",
+    subtitle: "Essential greetings using your new pronunciation skills",
+    type: "level",
+    color: "#e8c97a",
+    flashcards: [
+      {
+        front: "Bună ziua",
+        ipa: "/ˈbu.nə ˈzi.u.a/",
+        hint: "Formal hello",
+        back: "Good day / Hello (formal)",
+        explanation: "Use with strangers, older people, in shops. 'Bună' = good. 'Ziua' = the day. The 'u' in 'bună' is short; the 'ă' is a schwa. 'Ziua' has three syllables: ZI-u-a.",
+        spanish: "Like 'buenos días'. 'Bun' = 'buen'. Same Latin root!"
+      },
+      {
+        front: "Bună / Salut",
+        ipa: "/ˈbu.nə/ /saˈlut/",
+        hint: "Informal hello",
+        back: "'Bună' = Hi (casual) · 'Salut' = Hey / Hi (very casual)",
+        explanation: "'Bună' alone works as an informal hi. 'Salut' (sa-LOOT) is like French 'salut' — used with friends. With Romanian neighbors/coworkers, 'Bună' is a great default.",
+        spanish: "'Salut' is almost the same as Spanish '¡Salud!' (cheers) — same Latin root 'salus'."
+      },
+      {
+        front: "Mulțumesc",
+        ipa: "/mul.tsuˈmesk/",
+        hint: "Notice the ț = 'ts' sound",
+        back: "Thank you",
+        explanation: "Mul-tsu-MESK. Stress on last syllable (exception to the rule!). The 'ț' = ts as in 'cats'. This is one of the first words Romanians will notice and appreciate.",
+        spanish: "No similar word in Spanish. Just memorize it. The 'ts' sound from Prerequisite 1 is right here!"
+      },
+      {
+        front: "Cu plăcere",
+        ipa: "/ku pləˈtʃe.re/",
+        hint: "Response to thank you",
+        back: "You're welcome / With pleasure",
+        explanation: "'Cu' = with. 'Plăcere' = pleasure. Notice the 'ă' (schwa) and the stress on 'CE'. 'Pla-CHE-reh'.",
+        spanish: "'Con placer' in Spanish! Almost identical. 'Plăcere' = 'placer'."
+      },
+      {
+        front: "Cum vă numiți? / Cum te cheamă?",
+        ipa: "/kum və nuˈmitsi/ /kum te ˈkea.mə/",
+        hint: "Formal vs informal",
+        back: "What is your name? (formal) / What's your name? (informal)",
+        explanation: "'Cum' = how/what. 'Vă numiți' = you are called (formal, like 'usted'). 'Te cheamă' = you are called (informal). Use formal with elders and strangers.",
+        spanish: "'¿Cómo se llama?' → 'Cum vă numiți?' — almost structurally identical!"
+      },
+      {
+        front: "Mă numesc... / Mă cheamă...",
+        ipa: "/mə nuˈmesk/ /mə ˈkea.mə/",
+        hint: "Introducing yourself",
+        back: "My name is... (I am called...)",
+        explanation: "'Mă numesc [name]' = I am called [name]. Works in all situations. Note 'mă' has the schwa 'ă'. Very smooth when said correctly: muh-nu-MESK.",
+        spanish: "'Me llamo...' → 'Mă numesc...' — same structure, different words!"
+      },
+      {
+        front: "La revedere / Pa",
+        ipa: "/la re.veˈde.re/ /pa/",
+        hint: "Saying goodbye",
+        back: "Goodbye (formal) / Bye (informal)",
+        explanation: "'La revedere' = until we see again (formal). 'Pa' or 'Pa pa' = casual bye-bye. With Romanian neighbors: 'Pa' is totally fine and friendly.",
+        spanish: "'La revedere' is like 'hasta la vista' — 'until the seeing'. 'Pa' is universal!"
+      },
+      {
+        front: "Bine / Rău",
+        ipa: "/ˈbi.ne/ /rəu/",
+        hint: "Good and bad",
+        back: "'Bine' = well/good · 'Rău' = bad/poorly",
+        explanation: "Used in 'Cum ești?' (How are you?) → 'Bine, mulțumesc!' (Well, thank you!). 'Rău' has the 'ă' schwa before the 'u'.",
+        spanish: "'Bien' in Spanish → 'Bine' in Romanian. Same root!"
+      }
+    ],
+    quiz: [
+      {
+        q: "Your Romanian neighbor greets you formally in a shop. They say 'Bună ziua.' How do you respond?",
+        sub: "Think: what's the natural reply?",
+        options: ["Salut!", "Bună ziua! / Bună!", "La revedere!", "Mulțumesc!"],
+        answer: 1,
+        feedback: "Perfect! 'Bună ziua!' mirrors their greeting. You could also say just 'Bună!' — friendly and natural."
+      },
+      {
+        q: "How do you say 'thank you' in Romanian — and what special sound does it contain?",
+        sub: "You learned this sound in Prerequisite 1",
+        options: ["'Bine' — contains the ă sound", "'Mulțumesc' — contains the ț = 'ts' sound", "'Salut' — contains the ș = 'sh' sound", "'Pa pa' — contains the â sound"],
+        answer: 1,
+        feedback: "'Mulțumesc' (mul-tsu-MESK) uses the 'ț' = /ts/ sound you drilled in Prerequisite 1. Notice how the prerequisites are paying off!"
+      },
+      {
+        q: "A Romanian colleague says 'Mulțumesc!' to you. What do you reply?",
+        sub: "'With pleasure' in Romanian",
+        options: ["Bine!", "Bună!", "Cu plăcere!", "Rău!"],
+        answer: 2,
+        feedback: "'Cu plăcere!' = You're welcome / With pleasure. Notice how similar it is to Spanish 'con placer'!"
+      },
+      {
+        q: "How do you ask 'What is your name?' formally in Romanian?",
+        sub: "Use the formal 'vă' form (like usted in Spanish)",
+        options: ["Cum ești?", "Ce faci?", "Cum vă numiți?", "Unde ești?"],
+        answer: 2,
+        feedback: "Correct! 'Cum vă numiți?' (formal) or 'Cum te cheamă?' (informal). Compare to Spanish '¿Cómo se llama?' — very similar structure!"
+      },
+      {
+        q: "You're leaving your Romanian neighbor's house after a casual visit. What do you say?",
+        sub: "Choose the appropriate farewell",
+        options: ["Mulțumesc", "Pa! or Pa pa!", "Bună ziua", "Mă numesc"],
+        answer: 1,
+        feedback: "'Pa!' or 'Pa pa!' is the casual, friendly goodbye — perfect for neighbors. 'La revedere' works too but feels more formal."
+      }
+    ]
+  },
+  {
+    id: "l2",
+    title: "Level 2 — Numbers & Basics",
+    subtitle: "Numbers 1–10, basic questions, everyday phrases",
+    type: "level",
+    color: "#e8c97a",
+    flashcards: [
+      {
+        front: "unu, doi, trei",
+        ipa: "/ˈu.nu/ /doj/ /trej/",
+        hint: "1, 2, 3",
+        back: "One, two, three",
+        explanation: "'Doi/două' — two has masculine (doi) and feminine (două) forms. 'Trei' has the diphthong 'ei' = ay. Same for Spanish: uno/una, dos, tres.",
+        spanish: "So similar! 'unu' ≈ 'uno', 'doi' ≈ 'dos' (different but rhymes with 'doy'), 'trei' ≈ 'tres'."
+      },
+      {
+        front: "patru, cinci, șase",
+        ipa: "/ˈpa.tru/ /tʃintʃ/ /ˈʃa.se/",
+        hint: "4, 5, 6 — notice the ș in șase!",
+        back: "Four, five, six",
+        explanation: "'Cinci' = CHINCH (both 'c' letters sound like 'ch' before 'i'). 'Șase' has the 'ș' = sh sound: SHA-seh.",
+        spanish: "'Patru' ≈ 'cuatro', 'cinci' is unique, 'șase' ≈ 'seis' (different but notice the rhyme!)."
+      },
+      {
+        front: "șapte, opt, nouă, zece",
+        ipa: "/ˈʃap.te/ /opt/ /ˈno.wə/ /ˈze.tʃe/",
+        hint: "7, 8, 9, 10 — two ș words!",
+        back: "Seven, eight, nine, ten",
+        explanation: "'Șapte' = SHAHP-teh (ș=sh). 'Opt' = direct. 'Nouă' = NO-wuh (the 'ă' at end). 'Zece' = ZEH-cheh.",
+        spanish: "'Șapte' ≈ 'siete', 'opt' ≈ 'ocho', 'nouă' ≈ 'nueve', 'zece' ≈ 'diez'. Same Latin family!"
+      },
+      {
+        front: "Cum ești? / Ce mai faci?",
+        ipa: "/kum ˈeʃti/ /tʃe maj ˈfatʃi/",
+        hint: "How are you? (two versions)",
+        back: "'Cum ești?' = How are you? (simple) · 'Ce mai faci?' = How are you doing? (casual)",
+        explanation: "'Ești' = you are (notice ș). 'Ce' = what. 'Mai' = more/still. 'Faci' = you do/make. Both used freely. Reply: 'Bine, mulțumesc!'",
+        spanish: "'¿Cómo estás?' → 'Cum ești?' — almost identical! 'ești' = 'estás' (same root)."
+      },
+      {
+        front: "Da / Nu",
+        ipa: "/da/ /nu/",
+        hint: "Yes and No",
+        back: "Yes / No",
+        explanation: "Simple and universal. 'Da' = yes (same in many Slavic and Romance languages). 'Nu' = no. Easy!",
+        spanish: "'Nu' ≈ Spanish 'no'. 'Da' is borrowed from Slavic languages that influenced Romanian."
+      },
+      {
+        front: "Îmi pare rău",
+        ipa: "/ɨmʲ ˈpa.re rəu/",
+        hint: "Notice the î at the start",
+        back: "I'm sorry / I'm sad",
+        explanation: "'Îmi' = to me (the î has the deep back vowel). 'Pare' = it seems. 'Rău' = bad. Literally: 'It seems bad to me.' Used for both apologies and expressing sadness.",
+        spanish: "Similar structure to 'Me da pena' (it gives me sadness). 'Pare' = 'parece'."
+      },
+      {
+        front: "Vorbiți engleză?",
+        ipa: "/vorˈbitsi enˈgle.zə/",
+        hint: "An essential question!",
+        back: "Do you speak English? (formal)",
+        explanation: "Very useful when you're lost or unsure. 'Vorbiți' = you speak (formal). 'Engleză' = English. Romanian = 'română'. Informal: 'Vorbești engleză?'",
+        spanish: "'¿Habla inglés?' → 'Vorbiți engleză?' — same structure, 'vorbi' = 'hablar' both mean to speak!"
+      }
+    ],
+    quiz: [
+      {
+        q: "How do you say the number 5 in Romanian, and what unusual sound does it contain?",
+        sub: "Think back to your consonant sound training",
+        options: ["'Cinci' — contains 'ch' sound (c before i)", "'Șase' — contains the ș='sh' sound", "'Opt' — simple and direct", "'Nouă' — ends in the ă schwa"],
+        answer: 0,
+        feedback: "Exactly! 'Cinci' (five) sounds like 'CHINCH' — both c's make a 'ch' sound because they come before 'i'. The rule: c before e or i = 'ch' in Romanian."
+      },
+      {
+        q: "A Romanian friend asks 'Cum ești?' What are they asking?",
+        sub: "You know this structure from Spanish",
+        options: ["What is your name?", "Where are you from?", "How are you?", "Do you speak Romanian?"],
+        answer: 2,
+        feedback: "'Cum ești?' = How are you? Notice how 'ești' (you are) connects to Spanish 'estás' — same Latin root 'esse' (to be)!"
+      },
+      {
+        q: "You accidentally bump into someone. What do you say in Romanian?",
+        sub: "'It seems bad to me' — a common apology",
+        options: ["Mulțumesc", "Bine", "Îmi pare rău", "Da"],
+        answer: 2,
+        feedback: "'Îmi pare rău' = I'm sorry. Notice the 'î' (deep back vowel from Prerequisite 1) at the start. Literal meaning: 'It seems bad to me.'"
+      },
+      {
+        q: "What does 'Vorbiți engleză?' mean, and what's the key verb?",
+        sub: "Very useful for everyday interactions",
+        options: ["'Do you understand Romanian?' — key verb: a înțelege", "'Do you speak English?' — key verb: a vorbi (to speak)", "'Where do you live?' — key verb: a locui", "'What do you want?' — key verb: a vrea"],
+        answer: 1,
+        feedback: "Right! 'Vorbiți engleză?' = Do you speak English? 'A vorbi' = to speak — compare to Spanish 'hablar'. Use this if you ever get stuck!"
+      }
+    ]
+  },
+  {
+    id: "l3",
+    title: "Level 3 — Community & Connection",
+    subtitle: "Phrases for connecting with Romanian neighbors in Ireland",
+    type: "level",
+    color: "#e8c97a",
+    flashcards: [
+      {
+        front: "De unde ești?",
+        ipa: "/de ˈun.de ˈeʃti/",
+        hint: "Where are you from?",
+        back: "Where are you from? (informal)",
+        explanation: "'De unde' = from where. 'Ești' = you are. Perfect conversation opener. Answer: 'Sunt din America / Irlanda / România.'",
+        spanish: "'¿De dónde eres?' → 'De unde ești?' — same structure! 'Unde' = 'dónde'."
+      },
+      {
+        front: "Sunt din...",
+        ipa: "/sunt din/",
+        hint: "I am from...",
+        back: "I am from... [place]",
+        explanation: "'Sunt' = I am. 'Din' = from. 'Sunt din America' = I'm from America. 'Sunt din Irlanda' = I'm from Ireland. Very direct, very useful.",
+        spanish: "'Soy de...' → 'Sunt din...' — 'sunt' ≈ Spanish 'soy' (both from Latin 'sum')."
+      },
+      {
+        front: "Îmi place România",
+        ipa: "/ɨmʲ ˈpla.tʃe roˈmɨ.ni.a/",
+        hint: "I like Romania — great to say!",
+        back: "I like Romania / I like it here",
+        explanation: "'Îmi place' = I like (literally: it pleases me). 'România' = Romania. This phrase will delight any Romanian you meet. Add anything: 'Îmi place mâncarea' (I like the food).",
+        spanish: "'Me gusta Romania' → 'Îmi place România' — same structure! 'Îmi place' = 'me gusta'."
+      },
+      {
+        front: "Înveț româna",
+        ipa: "/ɨnˈvets roˈmɨ.na/",
+        hint: "I'm learning Romanian",
+        back: "I am learning Romanian",
+        explanation: "'Înveț' = I learn/I am learning. 'Româna' = the Romanian language. Say this and watch faces light up! Add: 'Puțin' (a little) = 'Înveț româna puțin.'",
+        spanish: "'Estoy aprendiendo rumano' → 'Înveț româna'. 'Înveț' = 'aprendo'. Different root but same idea."
+      },
+      {
+        front: "Poți vorbi mai rar?",
+        ipa: "/ˈpo.tsi vorˈbi maj rar/",
+        hint: "Essential learner phrase!",
+        back: "Can you speak more slowly?",
+        explanation: "'Poți' = can you (informal). 'Vorbi' = to speak. 'Mai rar' = more slowly/slowly. An absolute essential for any language learner.",
+        spanish: "'¿Puedes hablar más despacio?' → 'Poți vorbi mai rar?' — 'poți' ≈ 'puedes', 'vorbi' ≈ 'hablar'."
+      },
+      {
+        front: "Nu înțeleg / Înțeleg",
+        ipa: "/nu ɨntseˈleg/ /ɨntseˈleg/",
+        hint: "I don't understand / I understand",
+        back: "I don't understand / I understand",
+        explanation: "'Înțeleg' = I understand. 'Nu înțeleg' = I don't understand. Notice 'ț' = ts again! 'în-tse-LEG'. Useful every day as a learner.",
+        spanish: "'No entiendo / Entiendo' → 'Nu înțeleg / Înțeleg' — 'entender' and 'înțelege' share the same Latin root!"
+      },
+      {
+        front: "Poftă bună!",
+        ipa: "/ˈpof.tə ˈbu.nə/",
+        hint: "At mealtimes",
+        back: "Enjoy your meal! / Bon appétit!",
+        explanation: "'Poftă' = appetite/desire. 'Bună' = good. Say this before or during a shared meal. Romanians appreciate it deeply — it shows cultural awareness.",
+        spanish: "'Buen provecho' in Spanish is the equivalent, but 'Poftă bună' is uniquely Romanian and very meaningful to say."
+      },
+      {
+        front: "Sănătate! / Noroc!",
+        ipa: "/sənəˈta.te/ /noˈrok/",
+        hint: "Toasting phrases",
+        back: "Health! / Luck! (cheers/toasts)",
+        explanation: "'Sănătate' = health (used as 'cheers' or even when someone sneezes). 'Noroc' = luck (the most common toast). Romanian social life involves toasts — knowing these is golden.",
+        spanish: "'Salud' = 'Sănătate' — same meaning (health as a toast). 'Noroc' is uniquely Romanian/Slavic-influenced."
+      }
+    ],
+    quiz: [
+      {
+        q: "You want to tell a Romanian neighbor that you're learning Romanian. What do you say?",
+        sub: "A phrase that always creates a warm reaction",
+        options: ["Vorbiți engleză?", "Nu înțeleg.", "Înveț româna!", "Poftă bună!"],
+        answer: 2,
+        feedback: "'Înveț româna!' = I'm learning Romanian. This is pure gold — Romanians absolutely love hearing this from a foreigner. You can add 'puțin' (a little) if you want to be humble."
+      },
+      {
+        q: "A Romanian neighbor is speaking too fast. What do you say?",
+        sub: "You learned this essential learner phrase",
+        options: ["Nu înțeleg", "Poți vorbi mai rar?", "De unde ești?", "Îmi pare rău"],
+        answer: 1,
+        feedback: "'Poți vorbi mai rar?' = Can you speak more slowly? Essential! Notice 'poți' ≈ Spanish 'puedes' and 'vorbi' ≈ 'hablar'."
+      },
+      {
+        q: "You're at a Romanian family's home for dinner. What phrase do you say at the table?",
+        sub: "Show your cultural knowledge",
+        options: ["Sănătate!", "Poftă bună!", "Bună ziua!", "Îmi place România!"],
+        answer: 1,
+        feedback: "'Poftă bună!' = Bon appétit / Enjoy your meal! This shows real cultural appreciation and will delight your hosts."
+      },
+      {
+        q: "How do you say 'I like Romania' in Romanian?",
+        sub: "The structure is identical to Spanish 'me gusta'",
+        options: ["Eu iubesc România", "Îmi place România", "Sunt din România", "Vreau România"],
+        answer: 1,
+        feedback: "'Îmi place România' = I like Romania. Just like Spanish 'me gusta', Romanian uses 'îmi place' (it pleases me). You can substitute anything: 'Îmi place mâncarea' (I like the food)."
+      },
+      {
+        q: "Someone proposes a toast at a Romanian gathering. What are the two main toasting words?",
+        sub: "Choose both",
+        options: ["'Bine' and 'Rău' (good and bad)", "'Sănătate' and 'Noroc' (health and luck)", "'Da' and 'Nu' (yes and no)", "'Poftă' and 'Bună' (appetite and good)"],
+        answer: 1,
+        feedback: "'Sănătate!' (health) and 'Noroc!' (luck/cheers) are the classic Romanian toasts. 'Sănătate' even means cheers AND what you say when someone sneezes — like the Spanish '¡Salud!'"
+      }
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  currentLevel: 0,
+  mode: 'flashcards', // 'flashcards' | 'quiz'
+  cardIndex: 0,
+  flipped: false,
+  quizIndex: 0,
+  quizAnswered: false,
+  quizScore: 0,
+  quizDone: false,
+  completed: {}, // levelId -> {flashcards: bool, quiz: bool}
+};
+
+function isUnlocked(idx) {
+  if (idx === 0) return true;
+  const prev = curriculum[idx - 1];
+  const c = state.completed[prev.id];
+  return c && c.flashcards && c.quiz;
+}
+
+function markComplete(levelId, type) {
+  if (!state.completed[levelId]) state.completed[levelId] = {};
+  state.completed[levelId][type] = true;
+  updateProgress();
+}
+
+function updateProgress() {
+  let total = curriculum.length * 2;
+  let done = 0;
+  curriculum.forEach(l => {
+    const c = state.completed[l.id] || {};
+    if (c.flashcards) done++;
+    if (c.quiz) done++;
+  });
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderTabs() {
+  const container = document.getElementById('level-tabs');
+  container.innerHTML = curriculum.map((level, i) => {
+    const unlocked = isUnlocked(i);
+    const c = state.completed[level.id] || {};
+    const done = c.flashcards && c.quiz;
+    const active = i === state.currentLevel;
+    let cls = 'level-tab' + (active ? ' active' : '') + (!unlocked ? ' locked' : '');
+    const icon = done ? '✓' : (!unlocked ? '🔒' : (level.type === 'prereq' ? '📖' : '⭐'));
+    return `<button class="${cls}" onclick="selectLevel(${i})" ${!unlocked ? 'disabled' : ''}>
+      <span>${icon}</span>${level.title}
+    </button>`;
+  }).join('');
+}
+
+function selectLevel(idx) {
+  if (!isUnlocked(idx)) return;
+  state.currentLevel = idx;
+  state.mode = 'flashcards';
+  state.cardIndex = 0;
+  state.flipped = false;
+  state.quizIndex = 0;
+  state.quizAnswered = false;
+  state.quizScore = 0;
+  state.quizDone = false;
+  renderTabs();
+  renderMain();
+}
+
+function renderMain() {
+  const level = curriculum[state.currentLevel];
+  const c = state.completed[level.id] || {};
+  const content = document.getElementById('main-content');
+
+  const modeHtml = `
+    <div class="mode-selector">
+      <button class="mode-btn ${state.mode === 'flashcards' ? 'active' : ''}" onclick="switchMode('flashcards')">
+        <span class="mode-icon">🃏</span>Flashcards ${c.flashcards ? '✓' : ''}
+      </button>
+      <button class="mode-btn ${state.mode === 'quiz' ? 'active' : ''}" onclick="switchMode('quiz')">
+        <span class="mode-icon">📝</span>Quiz ${c.quiz ? '✓' : ''}
+      </button>
+    </div>`;
+
+  const sectionHtml = `
+    <div class="section-header">
+      <h2>${level.title}</h2>
+      <p>${level.subtitle}</p>
+    </div>`;
+
+  if (state.mode === 'flashcards') {
+    content.innerHTML = sectionHtml + modeHtml + renderFlashcards(level);
+  } else {
+    content.innerHTML = sectionHtml + modeHtml + renderQuiz(level);
+  }
+}
+
+function switchMode(mode) {
+  state.mode = mode;
+  if (mode === 'quiz') {
+    state.quizIndex = 0;
+    state.quizAnswered = false;
+    state.quizScore = 0;
+    state.quizDone = false;
+  }
+  renderMain();
+}
+
+// ---- FLASHCARDS ----
+function renderFlashcards(level) {
+  const cards = level.flashcards;
+  const card = cards[state.cardIndex];
+  const c = state.completed[level.id] || {};
+
+  const completeBanner = c.flashcards ? `
+    <div class="unit-complete">
+      <div class="trophy">🏆</div>
+      <h3>Flashcards Complete!</h3>
+      <p>You've studied all ${cards.length} cards. Try the Quiz to unlock the next level.</p>
+    </div>` : '';
+
+  return `
+    ${completeBanner}
+    <div class="card-counter">${state.cardIndex + 1} of ${cards.length}</div>
+    <div class="flip-hint">Click the card to reveal</div>
+    <div class="flashcard-area">
+      <div class="flashcard ${state.flipped ? 'flipped' : ''}" onclick="flipCard()">
+        <div class="card-face card-front">
+          <div class="card-type-badge">${level.type === 'prereq' ? 'Pronunciation' : 'Phrase'}</div>
+          <div class="card-main">${card.front}</div>
+          <div class="card-ipa">${card.ipa}</div>
+          <div class="card-hint">${card.hint}</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-main">${card.back}</div>
+          <div class="explanation">${card.explanation}</div>
+          ${card.spanish ? `<div class="spanish-tip">🇪🇸 Spanish connection: ${card.spanish}</div>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="card-controls">
+      <button class="btn btn-ghost" onclick="prevCard()">← Back</button>
+      <button class="btn btn-danger" onclick="nextCard(false)">Hard 😓</button>
+      <button class="btn btn-success" onclick="nextCard(true)">Got it ✓</button>
+      <button class="btn btn-ghost" onclick="nextCard(null)">Skip →</button>
+    </div>
+  `;
+}
+
+function flipCard() {
+  state.flipped = !state.flipped;
+  const card = document.querySelector('.flashcard');
+  if (card) card.classList.toggle('flipped', state.flipped);
+}
+
+function prevCard() {
+  const level = curriculum[state.currentLevel];
+  state.cardIndex = Math.max(0, state.cardIndex - 1);
+  state.flipped = false;
+  renderMain();
+}
+
+function nextCard(result) {
+  const level = curriculum[state.currentLevel];
+  const total = level.flashcards.length;
+  state.flipped = false;
+  if (state.cardIndex < total - 1) {
+    state.cardIndex++;
+  } else {
+    markComplete(level.id, 'flashcards');
+    state.cardIndex = 0;
+  }
+  renderMain();
+}
+
+// ---- QUIZ ----
+function renderQuiz(level) {
+  const questions = level.quiz;
+  if (state.quizDone) return renderQuizScore(level);
+
+  const q = questions[state.quizIndex];
+  const optionsHtml = q.options.map((opt, i) => {
+    let cls = 'quiz-option' + (state.quizAnswered ? ' answered' : '');
+    if (state.quizAnswered) {
+      if (i === q.answer) cls += ' correct';
+      else if (i === state.quizSelected) cls += ' wrong';
+    }
+    return `<button class="${cls}" onclick="answerQuiz(${i})">${opt}</button>`;
+  }).join('');
+
+  const feedbackHtml = state.quizAnswered ? `
+    <div class="quiz-feedback ${state.quizSelected === q.answer ? 'correct' : 'wrong'}">
+      ${state.quizSelected === q.answer ? '✓ ' : '✗ '}${q.feedback}
+    </div>` : '';
+
+  const nextBtn = state.quizAnswered ? `
+    <div style="text-align:center; margin-top:16px">
+      <button class="btn btn-primary" onclick="nextQuestion()">
+        ${state.quizIndex < questions.length - 1 ? 'Next Question →' : 'See Results'}
+      </button>
+    </div>` : '';
+
+  return `
+    <div class="quiz-card">
+      <div class="card-counter" style="text-align:left; margin-bottom:10px">Question ${state.quizIndex + 1} of ${questions.length}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-sub">${q.sub}</div>
+      <div class="quiz-options">${optionsHtml}</div>
+      ${feedbackHtml}
+      ${nextBtn}
+    </div>
+  `;
+}
+
+function answerQuiz(idx) {
+  if (state.quizAnswered) return;
+  const level = curriculum[state.currentLevel];
+  const q = level.quiz[state.quizIndex];
+  state.quizAnswered = true;
+  state.quizSelected = idx;
+  if (idx === q.answer) state.quizScore++;
+  renderMain();
+}
+
+function nextQuestion() {
+  const level = curriculum[state.currentLevel];
+  if (state.quizIndex < level.quiz.length - 1) {
+    state.quizIndex++;
+    state.quizAnswered = false;
+    state.quizSelected = null;
+  } else {
+    state.quizDone = true;
+    markComplete(level.id, 'quiz');
+    renderTabs(); // unlock next level
+  }
+  renderMain();
+}
+
+function renderQuizScore(level) {
+  const total = level.quiz.length;
+  const score = state.quizScore;
+  const pct = Math.round((score / total) * 100);
+  const nextIdx = state.currentLevel + 1;
+  const hasNext = nextIdx < curriculum.length;
+
+  let msg = pct >= 80
+    ? "Excellent! You've mastered this level. 🎉"
+    : pct >= 60
+    ? "Good work! Review the flashcards once more and try again."
+    : "Keep practicing! Review the flashcards and retake the quiz.";
+
+  const nextBtn = hasNext && isUnlocked(nextIdx)
+    ? `<button class="btn btn-primary" style="margin-top:16px" onclick="selectLevel(${nextIdx})">Continue to ${curriculum[nextIdx].title} →</button>`
+    : (hasNext ? `<p style="color:var(--cream-dim); margin-top:12px; font-size:0.85rem">Complete both flashcards and quiz to unlock the next level.</p>` : '');
+
+  return `
+    <div class="quiz-score">
+      <div class="score-big">${score}/${total}</div>
+      <div class="score-label">${pct}% correct</div>
+      <div class="score-msg">${msg}</div>
+      ${nextBtn}
+    </div>
+    <div class="card-controls">
+      <button class="btn btn-ghost" onclick="retakeQuiz()">↺ Retake Quiz</button>
+      <button class="btn btn-ghost" onclick="switchMode('flashcards')">← Review Flashcards</button>
+    </div>
+  `;
+}
+
+function retakeQuiz() {
+  state.quizIndex = 0;
+  state.quizAnswered = false;
+  state.quizScore = 0;
+  state.quizDone = false;
+  state.quizSelected = null;
+  renderMain();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderTabs();
+renderMain();
+updateProgress();
+</script>
+</body>
+</html>
